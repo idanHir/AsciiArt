@@ -1,0 +1,110 @@
+# ASCII Art Generator
+
+**Authors:** idan_hirsch, inbar_havusha  
+**Student IDs:** 211623384, 314821356
+
+## Project Goals
+
+This project creates an interactive ASCII art generator that converts digital images into ASCII art representations. The system provides a command-line interface where users can:
+
+- Load any image file and convert it to ASCII art
+- Customize the character set used for conversion
+- Adjust the resolution (detail level) of the output
+- Choose different rounding strategies for brightness matching
+- Output results to console or HTML file
+- Cache results for improved performance on repeated runs
+
+The core algorithm analyzes image brightness and maps it to ASCII characters based on their visual density, creating artistic text representations of images.
+
+## Project Structure
+
+### `/src/ascii_art/` - Main Application Logic
+- **`AsciiArtAlgorithm.java`** - Core algorithm that coordinates the image-to-ASCII conversion process. Uses caching via the SnapShot nested class to optimize repeated runs with identical parameters.
+- **`Shell.java`** - Interactive command-line interface that processes user commands and manages the application state. Handles input validation and coordinates between different components.
+- **`ShellConfig.java`** - Configuration constants including default settings, command strings, error messages, and character set boundaries.
+- **`InvalidUserInputException.java`** - Custom exception class for handling invalid user input with descriptive error messages.
+- **`KeyboardInput.java`** - Singleton class for handling keyboard input using Scanner, ensuring consistent input handling across the application.
+
+### `/src/image/` - Image Processing
+- **`Image.java`** - Represents an image as a 2D array of Color objects. Handles loading images from files and provides pixel access methods. Includes functionality to save processed images.
+- **`ImageProcessing.java`** - Handles image manipulation including padding (resizing to power-of-2 dimensions), subdividing images into grids, and calculating brightness values using luminance formulas.
+
+### `/src/image_char_matching/` - Character Matching Logic
+- **`SubImgCharMatcher.java`** - Maps image brightness values to ASCII characters. Uses TreeMap and TreeSet data structures for efficient brightness-to-character matching with caching. Supports dynamic character set modification and different rounding strategies.
+- **`CharConverter.java`** - Converts ASCII characters to binary representations (2D boolean arrays) using font rendering. This allows calculation of character brightness for matching purposes.
+
+### `/src/ascii_output/` - Output Management
+- **`AsciiOutput.java`** - Interface defining the contract for outputting 2D character arrays.
+- **`ConsoleAsciiOutput.java`** - Implements console output, printing ASCII art directly to the terminal with proper spacing.
+- **`HtmlAsciiOutput.java`** - Implements HTML file output, creating web-viewable ASCII art with proper formatting and font styling.
+
+### `/src/examples/` - Sample Files
+Contains example image files (JPG, JPEG) and HTML output samples for testing and demonstration purposes.
+
+### `/lib/` - Dependencies
+Contains Groovy library JAR files used by the project.
+
+## How to Run the Project
+
+### Prerequisites
+- Java Development Kit (JDK) 8 or higher
+- Image files in supported formats (JPG, JPEG, PNG, etc.)
+
+### Running the Application
+
+1. **Compile the project:**
+   ```bash
+   javac -cp "lib/*" src/ascii_art/*.java src/image/*.java src/image_char_matching/*.java src/ascii_output/*.java
+   ```
+
+2. **Run the application:**
+   ```bash
+   java -cp "src:lib/*" ascii_art.Shell <path_to_image_file>
+   ```
+   
+   Example:
+   ```bash
+   java -cp "src:lib/*" ascii_art.Shell examples/your_image.jpg
+   ```
+
+3. **Interactive Commands:**
+   Once the application starts, you'll see a `>>>` prompt. Available commands include:
+
+   - **`chars`** - Display current character set
+   - **`add <char/range>`** - Add characters to the set (e.g., `add a-z`, `add 0-9`, `add all`)
+   - **`remove <char/range>`** - Remove characters from the set
+   - **`res up/down`** - Increase/decrease resolution
+   - **`round up/down/abs`** - Set rounding strategy for brightness matching
+   - **`output console/html`** - Choose output method
+   - **`asciiArt`** - Generate ASCII art from the loaded image
+   - **`exit`** - Quit the application
+
+### Example Usage Session
+```
+>>> chars
+0 1 2 3 4 5 6 7 8 9
+>>> add a-z
+>>> res up
+Resolution set to 4
+>>> output html
+>>> asciiArt
+>>> exit
+```
+
+The generated ASCII art will be saved as `Out.html` (if using HTML output) or displayed in the console.
+
+## Technical Implementation Details
+
+### Data Structures Used
+- **TreeMap**: Used for brightness-to-character mappings, enabling efficient floor/ceiling key operations for finding closest brightness matches
+- **TreeSet**: Maintains unique characters in sorted order for the character set
+
+### Caching Strategy
+The `SnapShot` nested class caches brightness calculations for sub-images, significantly improving performance when processing the same image multiple times with identical parameters.
+
+### Brightness Calculation
+Uses the standard luminance formula: `0.2126*R + 0.7152*G + 0.0722*B` to calculate perceived brightness, then normalizes values to the range [0,1] for character matching.
+
+---
+
+*This project demonstrates object-oriented programming principles including encapsulation, inheritance, polymorphism, and design patterns such as Strategy and Singleton.*
